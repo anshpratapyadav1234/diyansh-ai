@@ -12,12 +12,20 @@ async function getUserId(request: NextRequest) {
   return typeof payload.id === "string" ? payload.id : null;
 }
 
+function normalizeAvatarUrl(value?: string) {
+  const avatar = value?.trim() || "";
+  if (/^https?:\/\//.test(avatar) || avatar.startsWith("/")) return avatar;
+  // A filename such as "avatar.jpg" is stored in public/images/profile.
+  if (/^[\w.-]+\.(png|jpe?g|webp|gif)$/i.test(avatar)) return `/images/profile/${avatar}`;
+  return "";
+}
+
 function publicUser(user: unknown) {
   const account = user as { fullName: string; email: string; avatarUrl?: string; homeCity?: string; travelPreferences?: Record<string, string>; settings?: Record<string, string | boolean | number> };
   return {
     fullName: account.fullName,
     email: account.email,
-    avatarUrl: account.avatarUrl || "",
+    avatarUrl: normalizeAvatarUrl(account.avatarUrl),
     homeCity: account.homeCity || "",
     travelPreferences: account.travelPreferences || {},
     settings: account.settings || {},
@@ -44,7 +52,7 @@ export async function PATCH(request: NextRequest) {
     const body = await request.json();
     const update: Record<string, unknown> = {};
     if (typeof body.fullName === "string" && body.fullName.trim()) update.fullName = body.fullName.trim();
-    if (typeof body.avatarUrl === "string") update.avatarUrl = body.avatarUrl.trim();
+    if (typeof body.avatarUrl === "string") update.avatarUrl = normalizeAvatarUrl(body.avatarUrl);
     if (typeof body.homeCity === "string") update.homeCity = body.homeCity.trim();
     if (body.travelPreferences && typeof body.travelPreferences === "object") update.travelPreferences = body.travelPreferences;
     if (body.settings && typeof body.settings === "object") update.settings = body.settings;

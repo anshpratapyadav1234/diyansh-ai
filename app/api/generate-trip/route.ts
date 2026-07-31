@@ -3,6 +3,7 @@ import OpenAI from "openai";
 import { connectDB } from "@/lib/mongodb";
 import Trip from "@/models/Trip";
 import { randomUUID } from "crypto";
+import { getAuthUser } from "@/lib/auth";
 
 const openai = new OpenAI({
   apiKey: process.env.GROQ_API_KEY!,
@@ -11,6 +12,8 @@ const openai = new OpenAI({
 export async function POST(request: NextRequest) {
   try {
     await connectDB();
+    const user = getAuthUser(request);
+    if (!user) return NextResponse.json({ success: false, message: "Sign in to create a trip." }, { status: 401 });
 
     const body = await request.json();
     const prompt = body.prompt?.trim();
@@ -202,6 +205,7 @@ try {
 }
 
     const savedTrip = await Trip.create({
+  userId: user.id,
   prompt,
 
   destination,

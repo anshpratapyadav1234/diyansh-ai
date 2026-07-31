@@ -8,9 +8,9 @@ export default function Navbar() {
         </h1>
 
         <div className="flex gap-6">
-          <a href="#" className="hover:text-blue-600">Home</a>
-          <a href="#" className="hover:text-blue-600">Features</a>
-          <a href="#" className="hover:text-blue-600">Pricing</a>
+          <a href="#home" className="hover:text-blue-600">Home</a>
+          <a href="#features" className="hover:text-blue-600">Features</a>
+          <a href="#pricing" className="hover:text-blue-600">Pricing</a>
          <Link
   href="/auth/login"
   className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition"

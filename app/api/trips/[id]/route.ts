@@ -1,12 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
 import { connectDB } from "@/lib/mongodb";
 import Trip from "@/models/Trip";
+import { getAuthUser } from "@/lib/auth";
 export async function PUT(
   req: NextRequest,
   context: { params: Promise<{ id: string }> }
 ) {
   try {
     await connectDB();
+    const user = getAuthUser(req);
+    if (!user) return NextResponse.json({ success: false, message: "Sign in required." }, { status: 401 });
 
     const { id } = await context.params;
 
@@ -29,8 +32,8 @@ if (
   );
 }
 
-    const updatedTrip = await Trip.findByIdAndUpdate(
-      id,
+    const updatedTrip = await Trip.findOneAndUpdate(
+      { _id: id, userId: user.id },
       {
         destination: body.destination,
         duration: body.duration,
@@ -80,10 +83,12 @@ export async function GET(
 ) {
   try {
     await connectDB();
+    const user = getAuthUser(req);
+    if (!user) return NextResponse.json({ success: false, message: "Sign in required." }, { status: 401 });
 
     const { id } = await context.params;
 
-    const trip = await Trip.findById(id);
+    const trip = await Trip.findOne({ _id: id, userId: user.id });
 
     if (!trip) {
       return NextResponse.json(
@@ -120,10 +125,12 @@ export async function DELETE(
 ) {
   try {
     await connectDB();
+    const user = getAuthUser(req);
+    if (!user) return NextResponse.json({ success: false, message: "Sign in required." }, { status: 401 });
 
     const { id } = await context.params;
 
-    const deletedTrip = await Trip.findByIdAndDelete(id);
+    const deletedTrip = await Trip.findOneAndDelete({ _id: id, userId: user.id });
 
     if (!deletedTrip) {
       return NextResponse.json(
@@ -160,6 +167,8 @@ export async function PATCH(
 ) {
   try {
     await connectDB();
+    const user = getAuthUser(req);
+    if (!user) return NextResponse.json({ success: false, message: "Sign in required." }, { status: 401 });
     const { id } = await context.params;
     const body = await req.json();
     const allowed = ["structured", "details", "preferences", "collaborators", "votes", "documents"] as const;
@@ -171,7 +180,7 @@ export async function PATCH(
       return NextResponse.json({ success: false, message: "No supported updates provided." }, { status: 400 });
     }
 
-    const trip = await Trip.findByIdAndUpdate(id, update, { new: true });
+    const trip = await Trip.findOneAndUpdate({ _id: id, userId: user.id }, update, { new: true });
     if (!trip) {
       return NextResponse.json({ success: false, message: "Trip not found" }, { status: 404 });
     }

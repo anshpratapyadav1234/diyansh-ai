@@ -1,10 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { connectDB } from "@/lib/mongodb";
 import Trip from "@/models/Trip";
+import { getAuthUser } from "@/lib/auth";
 
 export async function POST(req: NextRequest) {
   try {
     await connectDB();
+    const user = getAuthUser(req);
+    if (!user) return NextResponse.json({ success: false, message: "Sign in to save a trip." }, { status: 401 });
 
     const body = await req.json();
 
@@ -69,6 +72,7 @@ if (!itinerary) {
 }
 
 const trip = await Trip.create({
+  userId: user.id,
   destination,
   duration,
   budget,

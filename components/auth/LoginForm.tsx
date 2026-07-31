@@ -118,6 +118,7 @@ router.push("/dashboard");
 
           <button
             type="button"
+            onClick={() => { window.location.href = "/api/auth/google"; }}
             className="flex w-full items-center justify-center gap-3 rounded-xl border border-slate-300 py-3 font-medium transition hover:bg-slate-100"
           >
             <FcGoogle size={22} />

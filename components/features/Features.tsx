@@ -8,6 +8,7 @@ import {
   Globe,
   Mic,
 } from "lucide-react";
+import Link from "next/link";
 
 const features = [
   {
@@ -155,9 +156,9 @@ export default function Features() {
         {/* Bottom CTA */}
 
         <div className="mt-20 flex justify-center">
-          <button className="rounded-xl bg-gradient-to-r from-blue-600 to-cyan-500 px-8 py-4 text-lg font-semibold text-white shadow-lg transition-all duration-300 hover:scale-105 hover:shadow-cyan-500/40">
+          <Link href="/dashboard/planner" className="rounded-xl bg-gradient-to-r from-blue-600 to-cyan-500 px-8 py-4 text-lg font-semibold text-white shadow-lg transition-all duration-300 hover:scale-105 hover:shadow-cyan-500/40">
             Explore All Features
-          </button>
+          </Link>
         </div>
 
       </div>

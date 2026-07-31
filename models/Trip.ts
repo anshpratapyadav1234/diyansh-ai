@@ -1,6 +1,7 @@
 import mongoose, { Schema, models, model } from "mongoose";
 const TripSchema = new Schema(
   {
+    userId: { type: Schema.Types.ObjectId, ref: "User", required: true, index: true },
     destination: String,
     duration: String,
     budget: String,

@@ -4,7 +4,7 @@ import { ArrowRight, MessageSquare } from "lucide-react";
 
 export default function Hero() {
   return (
-    <section className="bg-[#162848] text-white pt-24 pb-24">
+    <section id="home" className="bg-[#162848] text-white pt-24 pb-24">
       <div className="max-w-7xl mx-auto px-6 lg:px-8">
 
         <div className="grid lg:grid-cols-2 gap-16 items-center">
@@ -49,13 +49,13 @@ export default function Hero() {
   <ArrowRight size={20} />
 </Link>
 
-              <button className="flex items-center gap-2 border border-slate-500 hover:border-cyan-400 hover:bg-white/5 transition-all duration-300 px-8 py-4 rounded-xl">
+              <Link href="/dashboard/planner" className="flex items-center gap-2 border border-slate-500 hover:border-cyan-400 hover:bg-white/5 transition-all duration-300 px-8 py-4 rounded-xl">
 
                 <MessageSquare size={20} />
 
                 Try AI Chat
 
-              </button>
+              </Link>
 
             </div>
 

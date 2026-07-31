@@ -1,10 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import bcrypt from "bcrypt";
-import jwt from "jsonwebtoken";
 import { connectDB } from "@/lib/mongodb";
 import User from "@/models/User";
-
-const JWT_SECRET = process.env.JWT_SECRET!;
+import { createAuthToken, setAuthCookie } from "@/lib/auth";
 
 export async function POST(req: NextRequest) {
   try {
@@ -36,6 +34,10 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    if (!user.emailVerified) {
+      return NextResponse.json({ success: false, message: "Please verify your email before signing in." }, { status: 403 });
+    }
+
     const isMatch = await bcrypt.compare(password, user.password);
 
     if (!isMatch) {
@@ -48,16 +50,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const token = jwt.sign(
-      {
-        id: user._id,
-        email: user.email,
-      },
-      JWT_SECRET,
-      {
-        expiresIn: "7d",
-      }
-    );
+    const token = createAuthToken(user);
 
     const response = NextResponse.json({
       success: true,
@@ -70,17 +63,7 @@ export async function POST(req: NextRequest) {
       },
     });
 
- response.cookies.set({
-  name: "token",
-  value: token,
-  httpOnly: true,
-  secure: false,
-  sameSite: "lax",
-  path: "/",
-  maxAge: 60 * 60 * 24 * 7,
-});
-
-console.log("COOKIE SET:", token);
+    setAuthCookie(response, token);
      
 
     return response;

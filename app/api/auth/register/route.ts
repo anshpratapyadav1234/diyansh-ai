@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import bcrypt from "bcrypt";
 import { connectDB } from "@/lib/mongodb";
 import User from "@/models/User";
+import { sendVerificationEmail } from "@/lib/email";
 
 export async function POST(req: NextRequest) {
   try {
@@ -25,7 +26,7 @@ export async function POST(req: NextRequest) {
       email: email.toLowerCase(),
     });
 
-    if (existingUser) {
+    if (existingUser?.emailVerified) {
       return NextResponse.json(
         {
           success: false,
@@ -38,21 +39,24 @@ export async function POST(req: NextRequest) {
     // Hash password
     const hashedPassword = await bcrypt.hash(password, 10);
 
-    // Save user
-    await User.create({
-      fullName,
-      email: email.toLowerCase(),
-      password: hashedPassword,
-    });
+    const code = String(Math.floor(100000 + Math.random() * 900000));
+    const codeHash = await bcrypt.hash(code, 10);
+    const user = existingUser || await User.create({ fullName, email: email.toLowerCase(), password: hashedPassword });
+    if (existingUser) { user.fullName = fullName; user.password = hashedPassword; }
+    user.verificationCode = codeHash;
+    user.verificationCodeExpires = new Date(Date.now() + 10 * 60 * 1000);
+    await user.save();
+    await sendVerificationEmail({ email: user.email, code, purpose: "verify" });
 
     return NextResponse.json(
       {
         success: true,
-        message: "Account created successfully.",
+        message: "We sent a verification code to your email.",
+        email: user.email,
       },
       { status: 201 }
     );
-  } catch (error: any) {
+  } catch (error: unknown) {
   console.error("========== FULL ERROR ==========");
   console.dir(error, { depth: null });
   console.error("================================");
@@ -60,7 +64,7 @@ export async function POST(req: NextRequest) {
   return NextResponse.json(
     {
       success: false,
-      message: error?.message || "Internal Server Error.",
+      message: error instanceof Error ? error.message : "Internal Server Error.",
     },
     { status: 500 }
   );

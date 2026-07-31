@@ -1,6 +1,7 @@
 "use client";
 
 import { Check, Sparkles } from "lucide-react";
+import Link from "next/link";
 
 const plans = [
   {
@@ -90,7 +91,7 @@ function PricingCard({
         </span>
       </div>
 
-      <button
+      <Link href="/auth/signup"
         className={`mt-8 w-full rounded-xl py-4 font-semibold transition ${
           plan.popular
             ? "bg-white text-blue-600 hover:bg-slate-100"
@@ -98,7 +99,7 @@ function PricingCard({
         }`}
       >
         {plan.button}
-      </button>
+      </Link>
 
       <div className="mt-8 space-y-4">
         {plan.features.map((feature, index) => (
@@ -125,7 +126,7 @@ function PricingCard({
 
 export default function Pricing() {
   return (
-    <section className="bg-slate-50 py-24 px-6">
+    <section id="pricing" className="bg-slate-50 py-24 px-6">
       <div className="mx-auto max-w-7xl">
 
         <div className="text-center">

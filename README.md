@@ -1,5 +1,9 @@
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
+## Authentication configuration
+
+Email verification, password reset, and Google sign-in require the variables listed in `.env.example`, both locally and in your deployment host. `EMAIL_FROM` must be verified in Resend. In Google Cloud, add `https://your-domain.com/api/auth/google/callback` as an authorized redirect URI.
+
 ## Getting Started
 
 First, run the development server:
